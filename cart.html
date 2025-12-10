@@ -1,0 +1,663 @@
+<nav class="nav-links">
+  <a href="index.html">Home</a>
+  <a href="products.html">Products</a>
+  <span style="color:#e5e7eb;">Cart</span>
+</nav>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hyper Mart - Cart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1120;
+      --bg-card: #020617;
+      --accent: #6366f1;
+      --accent-badge: #22c55e;
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Inter", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page-shell {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 2.5rem;
+    }
+
+    /* NAVBAR (same as other pages) */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0.75rem;
+      z-index: 20;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 1.1rem;
+      background: conic-gradient(from 160deg, #6366f1, #22c55e, #a855f7, #6366f1);
+      padding: 2px;
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 0, #1d2435 0, #020617 62%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-text-main { font-size: 1.05rem; font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 0; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #22c55e);
+      transition: width 160ms ease-out;
+    }
+
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-links .active {
+      color: #e5e7eb;
+    }
+    .nav-links .active::after { width: 100%; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .login-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .cart-button {
+      position: relative;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 102, 241, 0.6);
+      background: radial-gradient(circle at 0 0, #4f46e5 0, #020617 60%);
+      padding: 0.45rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      color: #e5e7eb;
+      font-size: 0.78rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(30, 64, 175, 0.7);
+    }
+
+    .cart-button-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(191, 219, 254, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      background: radial-gradient(circle at 30% 0, #1d4ed8 0, #020617 80%);
+    }
+
+    .cart-labels {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      align-items: flex-start;
+    }
+
+    .cart-labels span:first-child { font-size: 0.8rem; }
+    .cart-labels span:last-child { font-size: 0.7rem; color: #c7d2fe; }
+
+    .cart-badge {
+      position: absolute;
+      top: -4px; right: -4px;
+      min-width: 18px;
+      min-height: 18px;
+      padding: 0 0.25rem;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #022c22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid rgba(240, 253, 250, 0.9);
+      visibility: hidden;
+    }
+
+    @media (max-width: 800px) {
+      .nav-links { display: none; }
+    }
+
+    /* CART PAGE TOP HEADER */
+    .cart-page-header {
+      margin: 1.5rem 0 0.9rem;
+    }
+
+    .cart-page-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .cart-page-sub {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    /* CART LAYOUT */
+    .cart-layout {
+      margin-top: 1.25rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.1fr);
+      gap: 1.2rem;
+    }
+
+    @media (max-width: 900px) {
+      .cart-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* LEFT: Cart list */
+    .cart-list {
+      border-radius: 1.4rem;
+      background: radial-gradient(circle at 0 0, #0b1120 0, #020617 60%, #000 100%);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      padding: 0.9rem;
+      max-height: calc(100vh - 230px);
+      overflow-y: auto;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.95);
+    }
+
+    .cart-empty {
+      font-size: 0.85rem;
+      color: var(--text-soft);
+      padding: 0.8rem;
+      border-radius: 0.9rem;
+      border: 1px dashed rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .cart-empty a {
+      color: #a5b4fc;
+      text-decoration: underline;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr);
+      gap: 0.6rem;
+      padding: 0.65rem 0.6rem;
+      border-radius: 0.95rem;
+      background: radial-gradient(circle at 0 0, #020617 0, #020617 63%, #000 100%);
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      margin-bottom: 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    .cart-item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .cart-item-name {
+      font-weight: 500;
+      font-size: 0.86rem;
+    }
+
+    .cart-item-meta {
+      font-size: 0.73rem;
+      color: var(--text-soft);
+    }
+
+    .remove-btn {
+      border: none;
+      background: transparent;
+      color: #fecaca;
+      font-size: 0.7rem;
+      cursor: pointer;
+      opacity: 0.9;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border-radius: 999px;
+      padding: 0.12rem 0.3rem;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .qty-btn {
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      font-size: 0.8rem;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .qty {
+      font-size: 0.78rem;
+      min-width: 1.2rem;
+      text-align: center;
+    }
+
+    .cart-item-amount {
+      text-align: right;
+      font-weight: 500;
+      font-size: 0.83rem;
+    }
+
+    /* RIGHT: Summary card */
+    .cart-summary {
+      border-radius: 1.4rem;
+      padding: 0.9rem 0.85rem;
+      border: 1px solid rgba(148, 163, 184, 0.9);
+      background: radial-gradient(circle at 100% 0, rgba(37, 99, 235, 0.1), #020617 60%);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.95);
+      height: fit-content;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .summary-row strong {
+      font-size: 0.9rem;
+    }
+
+    .summary-total {
+      border-top: 1px dashed rgba(148, 163, 184, 0.6);
+      padding-top: 0.45rem;
+      margin-top: 0.2rem;
+    }
+
+    .summary-note {
+      font-size: 0.75rem;
+      color: var(--text-soft);
+    }
+
+    .checkout-btn {
+      margin-top: 0.8rem;
+      border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.9);
+      background: linear-gradient(120deg, #4f46e5, #2563eb);
+      color: #e5e7eb;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 20px 45px rgba(37, 99, 235, 0.9);
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .clear-btn {
+      margin-top: 0.55rem;
+      border-radius: 999px;
+      border: 1px dashed rgba(248, 113, 113, 0.85);
+      background: transparent;
+      color: #fecaca;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.4rem;
+      transform: translateX(-50%) translateY(120%);
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.7);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.75rem;
+      color: #bbf7d0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.96);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 200ms ease-out, opacity 200ms ease-out;
+      z-index: 50;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <div class="brand-icon-inner">HM</div>
+        </div>
+        <div><div class="brand-text-main">HYPER MART</div></div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html" class="active">Cart</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="login-btn" type="button">Login</button>
+
+        <div class="cart-button" aria-label="Cart preview">
+          <div class="cart-button-icon">🛒</div>
+          <div class="cart-labels">
+            <span id="cartTotalSmall">₹0.00</span>
+            <span id="cartItemsSmall">0 items</span>
+          </div>
+          <div class="cart-badge" id="cartBadge">0</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CART PAGE CONTENT -->
+    <section class="cart-page-header">
+      <div class="cart-page-title">Your cart</div>
+      <div class="cart-page-sub">
+        Review items, adjust quantities and see estimated totals before checkout.
+      </div>
+    </section>
+
+    <section class="cart-layout">
+      <!-- LEFT: ITEMS -->
+      <div class="cart-list" id="cartList">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- RIGHT: SUMMARY -->
+      <aside class="cart-summary">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="subtotalPrice">₹0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Estimated tax (5%)</span>
+          <span id="taxPrice">₹0.00</span>
+        </div>
+        <div class="summary-row summary-total">
+          <strong>Total</strong>
+          <strong id="totalPrice">₹0.00</strong>
+        </div>
+        <p class="summary-note">
+          Prices are for demo only. No real payment or order will be created.
+        </p>
+
+        <button class="checkout-btn" id="checkoutBtn" type="button" disabled>
+          Checkout (demo)
+        </button>
+        <button class="clear-btn" id="clearBtn" type="button">
+          Clear cart
+        </button>
+      </aside>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span style="width:6px;height:6px;border-radius:999px;background:#22c55e;"></span>
+    <span id="toastText">Updated</span>
+  </div>
+
+  <script>
+    const CART_KEY = "aurora-cart";
+
+    function loadCart() {
+      try {
+        const raw = localStorage.getItem(CART_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCart(cart) {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function formatCurrency(amount) {
+      return "₹" + amount.toFixed(2);
+    }
+
+    function getCartEntries(cart) {
+      return Object.values(cart);
+    }
+
+    const cartListEl = document.getElementById("cartList");
+    const cartBadgeEl = document.getElementById("cartBadge");
+    const cartTotalSmallEl = document.getElementById("cartTotalSmall");
+    const cartItemsSmallEl = document.getElementById("cartItemsSmall");
+    const subtotalPriceEl = document.getElementById("subtotalPrice");
+    const taxPriceEl = document.getElementById("taxPrice");
+    const totalPriceEl = document.getElementById("totalPrice");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const toastEl = document.getElementById("toast");
+    const toastTextEl = document.getElementById("toastText");
+
+    function showToast(msg) {
+      toastTextEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1500);
+    }
+
+    function updateHeaderTotals(cart) {
+      const entries = getCartEntries(cart);
+      let subtotal = 0;
+      let totalItems = 0;
+
+      entries.forEach((item) => {
+        subtotal += item.price * item.quantity;
+        totalItems += item.quantity;
+      });
+
+      const tax = subtotal * 0.05;
+      const total = subtotal + tax;
+
+      subtotalPriceEl.textContent = formatCurrency(subtotal);
+      taxPriceEl.textContent = formatCurrency(tax);
+      totalPriceEl.textContent = formatCurrency(total);
+
+      cartTotalSmallEl.textContent = formatCurrency(total);
+      cartItemsSmallEl.textContent = totalItems === 1 ? "1 item" : `${totalItems} items`;
+      cartBadgeEl.textContent = totalItems;
+      cartBadgeEl.style.visibility = totalItems > 0 ? "visible" : "hidden";
+      checkoutBtn.disabled = totalItems === 0;
+    }
+
+    function renderCart() {
+      const cart = loadCart();
+      const entries = getCartEntries(cart);
+
+      if (entries.length === 0) {
+        cartListEl.innerHTML = `
+          <div class="cart-empty">
+            Your cart is empty. <a href="products.html">Continue shopping</a> to add products.
+          </div>
+        `;
+        updateHeaderTotals(cart);
+        return;
+      }
+
+      const html = entries
+        .map((item) => {
+          const lineTotal = item.price * item.quantity;
+          return `
+            <div class="cart-item" data-id="${item.id}">
+              <div class="cart-item-main">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-meta">${item.accent}</div>
+                <button class="remove-btn" type="button" data-remove="${item.id}">
+                  ✕ Remove
+                </button>
+              </div>
+              <div class="cart-item-controls">
+                <div class="qty-controls">
+                  <button class="qty-btn" type="button" data-action="decrease">−</button>
+                  <span class="qty">${item.quantity}</span>
+                  <button class="qty-btn" type="button" data-action="increase">＋</button>
+                </div>
+                <div class="cart-item-amount">${formatCurrency(lineTotal)}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      cartListEl.innerHTML = html;
+      updateHeaderTotals(cart);
+    }
+
+    cartListEl.addEventListener("click", (e) => {
+      const itemEl = e.target.closest(".cart-item");
+      if (!itemEl) return;
+      const id = itemEl.getAttribute("data-id");
+      const cart = loadCart();
+      const item = cart[id];
+      if (!item) return;
+
+      if (e.target.matches("[data-action='increase']")) {
+        item.quantity += 1;
+        saveCart(cart);
+        renderCart();
+        showToast("Quantity updated");
+      } else if (e.target.matches("[data-action='decrease']")) {
+        item.quantity -= 1;
+        if (item.quantity <= 0) {
+          delete cart[id];
+        }
+        saveCart(cart);
+        renderCart();
+        showToast("Quantity updated");
+      } else if (e.target.matches("[data-remove]")) {
+        delete cart[id];
+        saveCart(cart);
+        renderCart();
+        showToast("Item removed");
+      }
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+      const cart = loadCart();
+      const entries = getCartEntries(cart);
+      if (!entries.length) return;
+      showToast("Checkout is disabled in this demo ✨");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      saveCart({});
+      renderCart();
+      showToast("Cart cleared");
+    });
+
+    // Init
+    renderCart();
+  </script>
+</body>
+</html>

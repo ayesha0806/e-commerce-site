@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hyper Mart - Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1120;
+      --accent: #6366f1;
+      --accent-badge: #22c55e;
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Inter", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 2.5rem;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0.75rem;
+      z-index: 20;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 1.1rem;
+      background: conic-gradient(from 160deg, #6366f1, #22c55e, #a855f7, #6366f1);
+      padding: 2px;
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 0, #1d2435 0, #020617 62%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-text-main { font-size: 1.05rem; font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 0; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #22c55e);
+      transition: width 160ms ease-out;
+    }
+
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-links .active {
+      color: #e5e7eb;
+    }
+    .nav-links .active::after { width: 100%; }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .login-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .cart-button {
+      position: relative;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 102, 241, 0.6);
+      background: radial-gradient(circle at 0 0, #4f46e5 0, #020617 60%);
+      padding: 0.45rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      color: #e5e7eb;
+      font-size: 0.78rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(30, 64, 175, 0.7);
+    }
+
+    .cart-button-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(191, 219, 254, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      background: radial-gradient(circle at 30% 0, #1d4ed8 0, #020617 80%);
+    }
+
+    .cart-labels {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      align-items: flex-start;
+    }
+
+    .cart-labels span:first-child { font-size: 0.8rem; }
+    .cart-labels span:last-child { font-size: 0.7rem; color: #c7d2fe; }
+
+    .cart-badge {
+      position: absolute;
+      top: -4px; right: -4px;
+      min-width: 18px;
+      min-height: 18px;
+      padding: 0 0.25rem;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #022c22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid rgba(240, 253, 250, 0.9);
+      visibility: hidden;
+    }
+
+    @media (max-width: 800px) {
+      .nav-links { display: none; }
+    }
+
+    /* FULLSCREEN HERO */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 2rem;
+      align-items: center;
+      min-height: calc(100vh - 160px); /* navbar + padding */
+      margin-top: 1.5rem;
+    }
+
+    .hero-text {
+      max-width: 480px;
+    }
+
+    .hero-kicker {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #a5b4fc;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2.2rem, 3.5vw, 3.2rem);
+      font-weight: 650;
+      line-height: 1.12;
+      margin-bottom: 0.6rem;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #a855f7, #6366f1, #22c55e);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 0.95rem;
+      color: var(--text-soft);
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-bullets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-chip {
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .hero-primary-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 0.6rem 1.3rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: linear-gradient(120deg, #4f46e5, #22c55e);
+      color: #f9fafb;
+      cursor: pointer;
+      box-shadow: 0 18px 40px rgba(15, 118, 110, 0.7);
+    }
+
+    .hero-secondary-text {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .hero-media-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-media {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 16 / 9;
+      border-radius: 1.8rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      box-shadow: 0 40px 95px rgba(15, 23, 42, 0.95);
+      background: radial-gradient(circle at top, #1d4ed8, #020617 60%);
+      position: relative;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-tag {
+      position: absolute;
+      left: 1rem; top: 1rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: auto;
+      }
+      .hero-media {
+        max-width: 420px;
+        margin-inline: auto;
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.4rem;
+      transform: translateX(-50%) translateY(120%);
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.7);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.75rem;
+      color: #bbf7d0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.96);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 200ms ease-out, opacity 200ms ease-out;
+      z-index: 50;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <div class="brand-icon-inner">HM</div>
+        </div>
+        <div><div class="brand-text-main">HYPER MART</div></div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="products.html">Products</a>
+        <a href="cart.html">Cart</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="login-btn" type="button">Login</button>
+
+        <a href="cart.html" class="cart-button" aria-label="Go to cart">
+          <div class="cart-button-icon">🛒</div>
+          <div class="cart-labels">
+            <span id="cartTotalSmall">₹0.00</span>
+            <span id="cartItemsSmall">0 items</span>
+          </div>
+          <div class="cart-badge" id="cartBadge">0</div>
+        </a>
+      </div>
+    </header>
+
+    <!-- FULLSCREEN HERO -->
+    <section class="hero">
+      <div class="hero-text">
+        <div class="hero-kicker">Online Shopping India</div>
+        <h1 class="hero-title">
+          Your one-stop shop for <span>mobiles, laptops & gadgets.</span>
+        </h1>
+        <p class="hero-sub">
+          Explore our curated tech collection with free shipping, cash on delivery and
+          easy EMI options. Built as a modern frontend e-commerce demo.
+        </p>
+        <div class="hero-bullets">
+          <div class="hero-chip">✔ Mobiles & Laptops</div>
+          <div class="hero-chip">✔ Cameras & Audio</div>
+          <div class="hero-chip">✔ Fashion & Accessories</div>
+        </div>
+        <div class="hero-cta">
+          <button class="hero-primary-btn" type="button" onclick="goToProducts()">
+            Shop featured products
+          </button>
+          <span class="hero-secondary-text">
+            Click “Products” to view our live product grid.
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-media-wrapper">
+        <div class="hero-media">
+          <!-- Replace 'home-hero.jpg' with any big banner/product image -->
+          <img src="home-hero.jpg" alt="Modern e-commerce banner with gadgets" />
+          <div class="hero-tag">Deal of the day</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast (optional, only used for messages if you want) -->
+  <div class="toast" id="toast">
+    <span style="width:6px;height:6px;border-radius:999px;background:#22c55e;"></span>
+    <span id="toastText">Welcome back</span>
+  </div>
+
+  <script>
+    const CART_KEY = "aurora-cart";
+
+    function loadCart() {
+      try {
+        const raw = localStorage.getItem(CART_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function formatCurrency(amount) {
+      return "₹" + amount.toFixed(2);
+    }
+
+    function getCartEntries(cart) {
+      return Object.values(cart);
+    }
+
+    const cartBadgeEl = document.getElementById("cartBadge");
+    const cartTotalSmallEl = document.getElementById("cartTotalSmall");
+    const cartItemsSmallEl = document.getElementById("cartItemsSmall");
+
+    function updateCartBadge() {
+      const cart = loadCart();
+      const entries = getCartEntries(cart);
+      let subtotal = 0;
+      let totalItems = 0;
+
+      entries.forEach((item) => {
+        subtotal += item.price * item.quantity;
+        totalItems += item.quantity;
+      });
+
+      const total = subtotal * 1.05; // demo tax
+      cartTotalSmallEl.textContent = formatCurrency(total);
+      cartItemsSmallEl.textContent = totalItems === 1 ? "1 item" : `${totalItems} items`;
+      cartBadgeEl.textContent = totalItems;
+      cartBadgeEl.style.visibility = totalItems > 0 ? "visible" : "hidden";
+    }
+
+    function goToProducts() {
+      window.location.href = "products.html";
+    }
+
+    updateCartBadge();
+  </script>
+</body>
+</html>

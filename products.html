@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hyper Mart - Products</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-soft: #0b1120;
+      --accent: #6366f1;
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Inter", "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+      color: var(--text-main);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .page-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 2.5rem;
+    }
+
+    /* NAVBAR (same style as home) */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0.75rem;
+      z-index: 20;
+    }
+
+    .nav-brand { display: flex; align-items: center; gap: 0.6rem; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 1.1rem;
+      background: conic-gradient(from 160deg, #6366f1, #22c55e, #a855f7, #6366f1);
+      padding: 2px;
+    }
+
+    .brand-icon-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 0, #1d2435 0, #020617 62%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-text-main { font-size: 1.05rem; font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--text-soft);
+    }
+
+    .nav-links a {
+      position: relative;
+      padding-bottom: 2px;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 0; height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #6366f1, #22c55e);
+      transition: width 160ms ease-out;
+    }
+
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-links .active {
+      color: #e5e7eb;
+    }
+    .nav-links .active::after { width: 100%; }
+
+    .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+
+    .login-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.65);
+      padding: 0.35rem 0.85rem;
+      font-size: 0.8rem;
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .cart-button {
+      position: relative;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 102, 241, 0.6);
+      background: radial-gradient(circle at 0 0, #4f46e5 0, #020617 60%);
+      padding: 0.45rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      color: #e5e7eb;
+      font-size: 0.78rem;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(30, 64, 175, 0.7);
+    }
+
+    .cart-button-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(191, 219, 254, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      background: radial-gradient(circle at 30% 0, #1d4ed8 0, #020617 80%);
+    }
+
+    .cart-labels {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+      align-items: flex-start;
+    }
+
+    .cart-labels span:first-child { font-size: 0.8rem; }
+    .cart-labels span:last-child { font-size: 0.7rem; color: #c7d2fe; }
+
+    .cart-badge {
+      position: absolute;
+      top: -4px; right: -4px;
+      min-width: 18px;
+      min-height: 18px;
+      padding: 0 0.25rem;
+      border-radius: 999px;
+      background: #22c55e;
+      color: #022c22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid rgba(240, 253, 250, 0.9);
+      visibility: hidden;
+    }
+
+    @media (max-width: 800px) { .nav-links { display: none; } }
+
+    /* TOP SECTION: HERO + INFO */
+    .hero-products {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 1.75rem;
+      align-items: center;
+      margin-top: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-text {
+      max-width: 460px;
+    }
+
+    .hero-title {
+      font-size: clamp(1.8rem, 2.6vw, 2.4rem);
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #a855f7, #6366f1, #22c55e);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 0.9rem;
+      color: var(--text-soft);
+      margin-bottom: 0.85rem;
+    }
+
+    .hero-chip-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .hero-chip {
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      color: var(--text-soft);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    .hero-media-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-media {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 5;
+      border-radius: 1.7rem;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.75);
+      box-shadow: 0 35px 85px rgba(15, 23, 42, 0.9);
+      background: radial-gradient(circle at top, #1d4ed8, #020617 60%);
+      position: relative;
+    }
+
+    .hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-tag {
+      position: absolute;
+      left: 1rem; top: 1rem;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #e5e7eb;
+    }
+
+    @media (max-width: 900px) {
+      .hero-products {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .hero-media { margin-inline: auto; }
+    }
+
+    /* PRODUCT GRID */
+    .product-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.8rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .product-section-header h2 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .product-section-sub {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .product-grid {
+      background: radial-gradient(circle at 0 0, #0b1120 0, #020617 60%, #000 100%);
+      border-radius: 1.5rem;
+      border: 1px solid rgba(30, 64, 175, 0.5);
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+
+    @media (max-width: 800px) {
+      .product-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .product-card {
+      position: relative;
+      border-radius: 1.1rem;
+      background: radial-gradient(circle at 0 0, #020617 0, #020617 55%, #000 100%);
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      padding: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      min-height: 180px;
+    }
+
+    .product-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .product-badge {
+      font-size: 0.65rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+    }
+
+    .product-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 1rem;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: radial-gradient(circle at 30% 0, #1d4ed8 0, #020617 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .product-main-line {
+      margin-top: 0.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .product-name { font-size: 0.95rem; font-weight: 500; }
+    .product-meta { font-size: 0.75rem; color: var(--text-soft); }
+    .product-description { font-size: 0.78rem; color: var(--text-soft); line-height: 1.4; }
+
+    .product-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .price-main { font-size: 1.05rem; font-weight: 600; }
+    .price-sub { font-size: 0.72rem; color: var(--text-soft); }
+
+    .add-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(129, 140, 248, 0.9);
+      background: linear-gradient(120deg, rgba(129, 140, 248, 0.95), rgba(79, 70, 229, 0.9));
+      color: #eef2ff;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      cursor: pointer;
+      box-shadow: 0 16px 32px rgba(55, 48, 163, 0.85);
+    }
+
+    .add-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 22px 46px rgba(55, 48, 163, 0.95);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.4rem;
+      transform: translateX(-50%) translateY(120%);
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 999px;
+      border: 1px solid rgba(34, 197, 94, 0.7);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.75rem;
+      color: #bbf7d0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.96);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 200ms ease-out, opacity 200ms ease-out;
+      z-index: 50;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <div class="brand-icon-inner">HM</div>
+        </div>
+        <div><div class="brand-text-main">HYPER MART</div></div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="products.html" class="active">Products</a>
+        <a href="cart.html">Cart</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="login-btn" type="button">Login</button>
+
+        <a href="cart.html" class="cart-button" aria-label="Go to cart">
+          <div class="cart-button-icon">🛒</div>
+          <div class="cart-labels">
+            <span id="cartTotalSmall">₹0.00</span>
+            <span id="cartItemsSmall">0 items</span>
+          </div>
+          <div class="cart-badge" id="cartBadge">0</div>
+        </a>
+      </div>
+    </header>
+
+    <!-- TOP SECTION -->
+    <section class="hero-products">
+      <div class="hero-text">
+        <h1 class="hero-title">
+          Featured <span>tech collection</span>
+        </h1>
+        <p class="hero-sub">
+          Buy mobiles, laptops, cameras, headphones and more. Add items to your cart
+          and review them on the cart page.
+        </p>
+        <div class="hero-chip-row">
+          <div class="hero-chip">⚡ Fast delivery</div>
+          <div class="hero-chip">💳 COD & EMI</div>
+          <div class="hero-chip">⭐ Curated picks</div>
+        </div>
+      </div>
+      <div class="hero-media-wrapper">
+        <div class="hero-media">
+          <!-- Replace with a nice product image -->
+          <img src="products-hero.jpg" alt="Collection of electronic products" />
+          <div class="hero-tag">Featured products</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCT GRID -->
+    <section>
+      <div class="product-section-header">
+        <div>
+          <h2>Products</h2>
+          <div class="product-section-sub">
+            Click “Add to cart” and open the Cart page to see full preview.
+          </div>
+        </div>
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span style="width:6px;height:6px;border-radius:999px;background:#22c55e;"></span>
+    <span id="toastText">Added to cart</span>
+  </div>
+
+  <script>
+    // Shared cart key
+    const CART_KEY = "aurora-cart";
+
+    const products = [
+      {
+        id: "aurora-headphones",
+        name: "Aurora Wireless Headphones",
+        price: 3499,
+        accent: "Midnight Black",
+        badge: "Bestseller",
+        icon: "🎧",
+        description:
+          "Low-latency Bluetooth 5.3, active noise cancelling and 32-hour battery life."
+      },
+      {
+        id: "lumen-keyboard",
+        name: "Lumen Mechanical Keyboard",
+        price: 2899,
+        accent: "Gateron Brown • RGB",
+        badge: "New",
+        icon: "⌨️",
+        description:
+          "Compact 75% layout with hot-swappable switches and fully programmable keys."
+      },
+      {
+        id: "nova-mouse",
+        name: "Nova Precision Mouse",
+        price: 1799,
+        accent: "Wireless • 8K DPI",
+        badge: "Editor’s pick",
+        icon: "🖱️",
+        description:
+          "Lightweight ergonomic design with multi-device pairing and pixel-perfect tracking."
+      },
+      {
+        id: "flux-monitor",
+        name: "Flux 27\" QHD Monitor",
+        price: 14999,
+        accent: "165 Hz • IPS",
+        badge: "Featured",
+        icon: "🖥️",
+        description:
+          "QHD display with 165 Hz refresh rate, slim bezels and 1 ms response time."
+      }
+    ];
+
+    function loadCart() {
+      try {
+        const raw = localStorage.getItem(CART_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCart(cart) {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function formatCurrency(amount) {
+      return "₹" + amount.toFixed(2);
+    }
+
+    function getCartEntries(cart) {
+      return Object.values(cart);
+    }
+
+    const productGridEl = document.getElementById("productGrid");
+    const cartBadgeEl = document.getElementById("cartBadge");
+    const cartTotalSmallEl = document.getElementById("cartTotalSmall");
+    const cartItemsSmallEl = document.getElementById("cartItemsSmall");
+    const toastEl = document.getElementById("toast");
+    const toastTextEl = document.getElementById("toastText");
+
+    function showToast(msg) {
+      toastTextEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1500);
+    }
+
+    function updateCartBadge() {
+      const cart = loadCart();
+      const entries = getCartEntries(cart);
+      let subtotal = 0;
+      let totalItems = 0;
+
+      entries.forEach((item) => {
+        subtotal += item.price * item.quantity;
+        totalItems += item.quantity;
+      });
+
+      const total = subtotal * 1.05;
+      cartTotalSmallEl.textContent = formatCurrency(total);
+      cartItemsSmallEl.textContent = totalItems === 1 ? "1 item" : `${totalItems} items`;
+      cartBadgeEl.textContent = totalItems;
+      cartBadgeEl.style.visibility = totalItems > 0 ? "visible" : "hidden";
+    }
+
+    function renderProducts() {
+      const html = products
+        .map((p) => {
+          return `
+            <article class="product-card" data-id="${p.id}">
+              <div class="product-card-header">
+                <div>
+                  <div class="product-badge">${p.badge}</div>
+                  <div class="product-main-line">
+                    <div class="product-name">${p.name}</div>
+                    <div class="product-meta">${p.accent}</div>
+                  </div>
+                </div>
+                <div class="product-thumb"><span>${p.icon}</span></div>
+              </div>
+              <p class="product-description">${p.description}</p>
+              <div class="product-footer">
+                <div>
+                  <div class="price-main">${formatCurrency(p.price)}</div>
+                  <div class="price-sub">Incl. basic GST • Free shipping</div>
+                </div>
+                <button class="add-btn" type="button" data-product-id="${p.id}">
+                  ＋ Add to cart
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      productGridEl.innerHTML = html;
+    }
+
+    function addToCart(id) {
+      const product = products.find((p) => p.id === id);
+      if (!product) return;
+      const cart = loadCart();
+      if (!cart[id]) {
+        cart[id] = {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          accent: product.accent,
+          quantity: 1
+        };
+      } else {
+        cart[id].quantity += 1;
+      }
+      saveCart(cart);
+      updateCartBadge();
+      showToast(`Added "${product.name}" to cart`);
+    }
+
+    productGridEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".add-btn");
+      if (!btn) return;
+      const id = btn.getAttribute("data-product-id");
+      addToCart(id);
+    });
+
+    renderProducts();
+    updateCartBadge();
+  </script>
+</body>
+</html>
